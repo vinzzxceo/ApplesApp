@@ -155,7 +155,6 @@ public class FloatingWindowService extends Service implements SensorEventListene
         sidebarParams.y = bubbleParams.y;
         try { windowManager.addView(sidebarView, sidebarParams); } catch (Exception e) { return; }
 
-        // FITUR DRAG SIDEBAR
         View sidebarHeader = sidebarView.findViewById(R.id.sidebar_header);
         sidebarHeader.setOnTouchListener(new View.OnTouchListener() {
             private int sX, sY; private float tX, tY;
@@ -190,7 +189,7 @@ public class FloatingWindowService extends Service implements SensorEventListene
 
     private void openAppWindow(String appType) {
         if (isWindowOpen) return;
-        currentAppType = appType; // Simpan tipe untuk manajemen sensor
+        currentAppType = appType;
 
         windowView = LayoutInflater.from(this).inflate(R.layout.window_container, null);
         int[] savedState = dbHelper.getWindowState(appType); 
@@ -208,21 +207,37 @@ public class FloatingWindowService extends Service implements SensorEventListene
         TextView title = windowView.findViewById(R.id.window_title);
 
         if (appType.equals("calc")) {
-            title.setText("Kalkulator"); View v = LayoutInflater.from(this).inflate(R.layout.app_calculator, contentArea, false); contentArea.addView(v); setupCalculatorLogic(v);
+            title.setText("Kalkulator"); 
+            View v = LayoutInflater.from(this).inflate(R.layout.app_calculator, contentArea, false); 
+            contentArea.addView(v); 
+            setupCalculatorLogic(v);
         } else if (appType.equals("browser")) {
-            title.setText("Mini Browser"); View v = LayoutInflater.from(this).inflate(R.layout.app_browser, contentArea, false); contentArea.addView(v); setupBrowserLogic(v);
+            title.setText("Mini Browser"); 
+            View v = LayoutInflater.from(this).inflate(R.layout.app_browser, contentArea, false); 
+            contentArea.addView(v); 
+            setupBrowserLogic(v);
         } else if (appType.equals("note")) {
-            title.setText("Catatan"); View v = LayoutInflater.from(this).inflate(R.layout.floating_note, contentArea, false); contentArea.addView(v);
+            title.setText("Catatan"); 
+            View v = LayoutInflater.from(this).inflate(R.layout.floating_note, contentArea, false); 
+            contentArea.addView(v);
         } else if (appType.equals("stopwatch")) {
-            title.setText("Stopwatch"); View v = LayoutInflater.from(this).inflate(R.layout.app_stopwatch, contentArea, false); contentArea.addView(v); setupStopwatchLogic(v);
+            title.setText("Stopwatch"); 
+            View v = LayoutInflater.from(this).inflate(R.layout.app_stopwatch, contentArea, false); 
+            contentArea.addView(v); 
+            setupStopwatchLogic(v);
         } else if (appType.equals("compass")) {
-            title.setText("Kompas Asli"); View v = LayoutInflater.from(this).inflate(R.layout.app_compass, contentArea, false); contentArea.addView(v); setupCompassLogic();
+            title.setText("Kompas Asli"); 
+            View v = LayoutInflater.from(this).inflate(R.layout.app_compass, contentArea, false); 
+            contentArea.addView(v); 
+            setupCompassLogic();
         } else if (appType.equals("battery")) {
-            title.setText("Monitor Baterai"); View v = LayoutInflater.from(this).inflate(R.layout.app_battery, contentArea, false); contentArea.addView(v); setupBatteryLogic();
+            title.setText("Monitor Baterai"); 
+            View v = LayoutInflater.from(this).inflate(R.layout.app_battery, contentArea, false); 
+            contentArea.addView(v); 
+            setupBatteryLogic();
         }
     }
 
-    // --- LOGIKA KOMPAS (SENSOR) ---
     private void setupCompassLogic() {
         if (sensorManager != null) {
             sensorManager.registerListener(this, sensorAccel, SensorManager.SENSOR_DELAY_UI);
@@ -268,7 +283,6 @@ public class FloatingWindowService extends Service implements SensorEventListene
 
     @Override public void onAccuracyChanged(Sensor sensor, int accuracy) {}
 
-    // --- LOGIKA BATERAI ---
     private void setupBatteryLogic() {
         batteryReceiver = new BroadcastReceiver() {
             @Override
@@ -292,10 +306,15 @@ public class FloatingWindowService extends Service implements SensorEventListene
                 }
             }
         };
-        registerReceiver(batteryReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        
+        IntentFilter filter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(batteryReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(batteryReceiver, filter);
+        }
     }
 
-    // --- FUNGSI PENDUKUNG LAINNYA ---
     private void setupWindowControls(final String appType) {
         View header = windowView.findViewById(R.id.window_header);
         TextView btnMinimize = windowView.findViewById(R.id.btn_minimize);
@@ -304,8 +323,26 @@ public class FloatingWindowService extends Service implements SensorEventListene
         ImageView resizeHandle = windowView.findViewById(R.id.resize_handle);
 
         btnClose.setOnClickListener(v -> closeWindow(appType));
-        btnMaximize.setOnClickListener(v -> { /* Logika Maximize */ });
-        btnMinimize.setOnClickListener(v -> { /* Logika Minimize */ });
+        
+        btnMaximize.setOnClickListener(v -> {
+            if (!isMaximized) {
+                initialWidth = windowParams.width; initialHeight = windowParams.height;
+                windowParams.width = WindowManager.LayoutParams.MATCH_PARENT;
+                windowParams.height = WindowManager.LayoutParams.MATCH_PARENT;
+                windowParams.x = 0; windowParams.y = 0;
+                isMaximized = true;
+            } else {
+                windowParams.width = initialWidth; windowParams.height = initialHeight;
+                windowParams.x = 100; windowParams.y = 300;
+                isMaximized = false;
+            }
+            try { windowManager.updateViewLayout(windowView, windowParams); } catch (Exception e) {}
+        });
+
+        btnMinimize.setOnClickListener(v -> {
+            windowParams.height = 150;
+            try { windowManager.updateViewLayout(windowView, windowParams); } catch (Exception e) {}
+        });
 
         header.setOnTouchListener(new View.OnTouchListener() {
             private int initX, initY; private float touchX, touchY;
@@ -335,6 +372,131 @@ public class FloatingWindowService extends Service implements SensorEventListene
         });
     }
 
+    // --- LOGIKA STOPWATCH ASLI ---
+    private void setupStopwatchLogic(View view) {
+        TextView tvTime = view.findViewById(R.id.tv_stopwatch_time);
+        Button btnStart = view.findViewById(R.id.btn_stopwatch_start);
+        Button btnReset = view.findViewById(R.id.btn_stopwatch_reset);
+
+        btnStart.setOnClickListener(v -> {
+            if (!isStopwatchRunning) {
+                startTime = SystemClock.elapsedRealtime();
+                stopwatchHandler.postDelayed(stopwatchRunnable, 0);
+                btnStart.setText("Jeda"); 
+                btnStart.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF9800")));
+                isStopwatchRunning = true;
+            } else {
+                stopwatchHandler.removeCallbacks(stopwatchRunnable);
+                btnStart.setText("Lanjut"); 
+                btnStart.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
+                isStopwatchRunning = false;
+            }
+        });
+
+        btnReset.setOnClickListener(v -> {
+            stopwatchHandler.removeCallbacks(stopwatchRunnable);
+            isStopwatchRunning = false;
+            tvTime.setText("00:00.00");
+            btnStart.setText("Mulai");
+        });
+    }
+
+    private Runnable stopwatchRunnable = new Runnable() {
+        @Override
+        public void run() {
+            long millis = SystemClock.elapsedRealtime() - startTime;
+            int seconds = (int) (millis / 1000);
+            int minutes = seconds / 60;
+            seconds = seconds % 60;
+            int ms = (int) (millis % 1000) / 10;
+
+            String time = String.format("%02d:%02d.%02d", minutes, seconds, ms);
+            if (windowView != null) {
+                TextView tv = windowView.findViewById(R.id.tv_stopwatch_time);
+                if (tv != null) tv.setText(time);
+            }
+            stopwatchHandler.postDelayed(this, 10);
+        }
+    };
+
+    // --- LOGIKA KALKULATOR ASLI ---
+    private void setupCalculatorLogic(View view) {
+        TextView tvResult = view.findViewById(R.id.tv_calc_result);
+        final String[] currentInput = {"0"};
+        android.widget.GridLayout grid = (android.widget.GridLayout) view;
+        for (int i = 0; i < grid.getChildCount(); i++) {
+            View child = grid.getChildAt(i);
+            if (child instanceof Button) {
+                Button btn = (Button) child;
+                btn.setOnClickListener(v -> {
+                    String text = btn.getText().toString();
+                    if (text.equals("C")) {
+                        currentInput[0] = "0";
+                    } else if (text.equals("=")) {
+                        try { currentInput[0] = String.valueOf(eval(currentInput[0])); } 
+                        catch (Exception e) { currentInput[0] = "Error"; }
+                    } else {
+                        if (currentInput[0].equals("0") || currentInput[0].equals("Error")) currentInput[0] = text;
+                        else currentInput[0] += text;
+                    }
+                    tvResult.setText(currentInput[0]);
+                });
+            }
+        }
+    }
+
+    private double eval(final String str) {
+        return new Object() {
+            int pos = -1, ch;
+            void nextChar() { ch = (++pos < str.length()) ? str.charAt(pos) : -1; }
+            boolean eat(int charToEat) {
+                while (ch == ' ') nextChar();
+                if (ch == charToEat) { nextChar(); return true; }
+                return false;
+            }
+            double parse() {
+                nextChar(); double x = parseExpression();
+                if (pos < str.length()) throw new RuntimeException("Unexpected: " + (char)ch);
+                return x;
+            }
+            double parseExpression() {
+                double x = parseTerm();
+                for (;;) { if (eat('+')) x += parseTerm(); else if (eat('-')) x -= parseTerm(); else return x; }
+            }
+            double parseTerm() {
+                double x = parseFactor();
+                for (;;) { if (eat('*')) x *= parseFactor(); else if (eat('/')) x /= parseFactor(); else return x; }
+            }
+            double parseFactor() {
+                if (eat('+')) return parseFactor(); if (eat('-')) return -parseFactor();
+                double x; int startPos = this.pos;
+                if (eat('(')) { x = parseExpression(); eat(')'); } 
+                else if ((ch >= '0' && ch <= '9') || ch == '.') {
+                    while ((ch >= '0' && ch <= '9') || ch == '.') nextChar();
+                    x = Double.parseDouble(str.substring(startPos, this.pos));
+                } else throw new RuntimeException("Unexpected: " + (char)ch);
+                return x;
+            }
+        }.parse();
+    }
+
+    // --- LOGIKA BROWSER ASLI ---
+    private void setupBrowserLogic(View view) {
+        WebView webView = view.findViewById(R.id.webview);
+        EditText etUrl = view.findViewById(R.id.et_browser_url);
+        Button btnGo = view.findViewById(R.id.btn_browser_go);
+
+        webView.getSettings().setJavaScriptEnabled(true);
+        webView.setWebViewClient(new WebViewClient());
+        webView.loadUrl("https://www.google.com");
+
+        btnGo.setOnClickListener(v -> {
+            String url = etUrl.getText().toString();
+            if (!url.startsWith("http")) url = "https://" + url;
+            webView.loadUrl(url);
+        });
+    }
+
     private void showCrosshair() {
         crosshairView = LayoutInflater.from(this).inflate(R.layout.crosshair_overlay, null);
         crosshairParams = new WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
@@ -343,20 +505,11 @@ public class FloatingWindowService extends Service implements SensorEventListene
     }
     private void hideCrosshair() { if (crosshairView != null) { try { windowManager.removeView(crosshairView); } catch (Exception e) {} crosshairView = null; } }
 
-    private void setupStopwatchLogic(View view) { /* Logika Stopwatch */ }
-    private void setupCalculatorLogic(View view) { /* Logika Kalkulator */ }
-    private double eval(final String str) { /* Logika Eval */ return 0; }
-    private void setupBrowserLogic(View view) { /* Logika Browser */ }
-
     private void closeWindow(String appType) {
         if (windowView != null) {
             dbHelper.saveWindowState(appType, windowParams.x, windowParams.y, windowParams.width, windowParams.height, isMaximized);
-            
-            // Matikan sensor jika kompas ditutup
             if (appType.equals("compass") && sensorManager != null) sensorManager.unregisterListener(this);
-            // Matikan receiver jika baterai ditutup
             if (appType.equals("battery") && batteryReceiver != null) try { unregisterReceiver(batteryReceiver); } catch (Exception e) {}
-
             try { windowManager.removeView(windowView); } catch (Exception e) {}
             windowView = null; isWindowOpen = false; isMaximized = false; currentAppType = "";
             stopwatchHandler.removeCallbacksAndMessages(null);
@@ -371,6 +524,7 @@ public class FloatingWindowService extends Service implements SensorEventListene
         if (windowView != null) try { windowManager.removeView(windowView); } catch (Exception e) {}
         if (crosshairView != null) try { windowManager.removeView(crosshairView); } catch (Exception e) {}
         if (sensorManager != null) sensorManager.unregisterListener(this);
+        if (batteryReceiver != null) try { unregisterReceiver(batteryReceiver); } catch (Exception e) {}
     }
 
     @Override public IBinder onBind(Intent intent) { return null; }
