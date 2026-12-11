@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="8dp"
+    android:background="#FFFFFF">
+
+    <TextView
+        android:id="@+id/tv_calc_result"
+        android:layout_width="match_parent"
+        android:layout_height="80dp"
+        android:background="#E0E0E0"
+        android:gravity="bottom|end"
+        android:padding="8dp"
+        android:text="0"
+        android:textSize="28sp"
+        android:textColor="#000000"
+        android:layout_marginBottom="8dp"/>
+
+    <GridLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:rowCount="4"
+        android:columnCount="4"
+        android:useDefaultMargins="true">
+
+        <Button android:text="7" android:onClick="onCalcBtnClick" android:layout_columnWeight="1" android:layout_rowWeight="1"/>
+        <Button android:text="8" android:onClick="onCalcBtnClick" android:layout_columnWeight="1" android:layout_rowWeight="1"/>
+        <Button android:text="9" android:onClick="onCalcBtnClick" android:layout_columnWeight="1" android:layout_rowWeight="1"/>
+        <Button android:text="/" android:onClick="onCalcBtnClick" android:layout_columnWeight="1" android:layout_rowWeight="1" android:backgroundTint="#FF9800"/>
+
+        <Button android:text="4" android:onClick="onCalcBtnClick" android:layout_columnWeight="1" android:layout_rowWeight="1"/>
+        <Button android:text="5" android:onClick="onCalcBtnClick" android:layout_columnWeight="1" android:layout_rowWeight="1"/>
+        <Button android:text="6" android:onClick="onCalcBtnClick" android:layout_columnWeight="1" android:layout_rowWeight="1"/>
+        <Button android:text="*" android:onClick="onCalcBtnClick" android:layout_columnWeight="1" android:layout_rowWeight="1" android:backgroundTint="#FF9800"/>
+
+        <Button android:text="1" android:onClick="onCalcBtnClick" android:layout_columnWeight="1" android:layout_rowWeight="1"/>
+        <Button android:text="2" android:onClick="onCalcBtnClick" android:layout_columnWeight="1" android:layout_rowWeight="1"/>
+        <Button android:text="3" android:onClick="onCalcBtnClick" android:layout_columnWeight="1" android:layout_rowWeight="1"/>
+        <Button android:text="-" android:onClick="onCalcBtnClick" android:layout_columnWeight="1" android:layout_rowWeight="1" android:backgroundTint="#FF9800"/>
+
+        <Button android:text="C" android:onClick="onCalcBtnClick" android:layout_columnWeight="1" android:layout_rowWeight="1" android:backgroundTint="#FF5252"/>
+        <Button android:text="0" android:onClick="onCalcBtnClick" android:layout_columnWeight="1" android:layout_rowWeight="1"/>
+        <Button android:text="=" android:onClick="onCalcBtnClick" android:layout_columnWeight="1" android:layout_rowWeight="1" android:backgroundTint="#4CAF50"/>
+        <Button android:text="+" android:onClick="onCalcBtnClick" android:layout_columnWeight="1" android:layout_rowWeight="1" android:backgroundTint="#FF9800"/>
+    </GridLayout>
+</LinearLayout>
