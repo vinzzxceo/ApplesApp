@@ -72,7 +72,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void startBubbleService() {
-        Intent serviceIntent = new Intent(this, FloatingBubbleService.class);
+        Intent serviceIntent = new Intent(this, FloatingWindowService.class);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             startForegroundService(serviceIntent);
         } else {

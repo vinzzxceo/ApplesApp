@@ -12,7 +12,7 @@ public class BootReceiver extends BroadcastReceiver {
         if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
             SharedPreferences prefs = context.getSharedPreferences("ApplesPrefs", Context.MODE_PRIVATE);
             if (prefs.getBoolean("autostart", false)) {
-                Intent serviceIntent = new Intent(context, FloatingBubbleService.class);
+                Intent serviceIntent = new Intent(context, FloatingWindowService.class);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     context.startForegroundService(serviceIntent);
                 } else {
