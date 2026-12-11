@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.graphics.PixelFormat;
 import android.os.Build;
+import android.graphics.Color;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.SystemClock;
