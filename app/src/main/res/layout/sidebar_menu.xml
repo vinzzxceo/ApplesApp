@@ -7,22 +7,26 @@
     android:padding="12dp"
     android:elevation="12dp">
 
+    <!-- Header untuk Drag Sidebar -->
     <TextView
-        android:layout_width="wrap_content"
+        android:id="@+id/sidebar_header"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Apples Tools"
+        android:text="≡ Apples Tools"
         android:textStyle="bold"
         android:textColor="#333333"
-        android:layout_marginBottom="8dp"
-        android:layout_gravity="center_horizontal"/>
+        android:gravity="center"
+        android:paddingBottom="8dp"/>
 
     <Button android:id="@+id/btn_app_calc" android:layout_width="130dp" android:layout_height="40dp" android:text="Kalkulator" android:textSize="11sp" android:layout_marginBottom="4dp" android:backgroundTint="#4CAF50"/>
     <Button android:id="@+id/btn_app_browser" android:layout_width="130dp" android:layout_height="40dp" android:text="Browser" android:textSize="11sp" android:layout_marginBottom="4dp" android:backgroundTint="#2196F3"/>
     <Button android:id="@+id/btn_app_note" android:layout_width="130dp" android:layout_height="40dp" android:text="Catatan" android:textSize="11sp" android:layout_marginBottom="4dp" android:backgroundTint="#FF9800"/>
+    <Button android:id="@+id/btn_app_stopwatch" android:layout_width="130dp" android:layout_height="40dp" android:text="Stopwatch" android:textSize="11sp" android:layout_marginBottom="4dp" android:backgroundTint="#9C27B0"/>
+    <Button android:id="@+id/btn_app_crosshair" android:layout_width="130dp" android:layout_height="40dp" android:text="Gaming Crosshair" android:textSize="11sp" android:layout_marginBottom="4dp" android:backgroundTint="#E91E63"/>
     
     <!-- Fitur Baru -->
-    <Button android:id="@+id/btn_app_stopwatch" android:layout_width="130dp" android:layout_height="40dp" android:text="Stopwatch" android:textSize="11sp" android:layout_marginBottom="4dp" android:backgroundTint="#9C27B0"/>
-    <Button android:id="@+id/btn_app_crosshair" android:layout_width="130dp" android:layout_height="40dp" android:text="Gaming Crosshair" android:textSize="11sp" android:layout_marginBottom="8dp" android:backgroundTint="#E91E63"/>
+    <Button android:id="@+id/btn_app_compass" android:layout_width="130dp" android:layout_height="40dp" android:text="Kompas" android:textSize="11sp" android:layout_marginBottom="4dp" android:backgroundTint="#00BCD4"/>
+    <Button android:id="@+id/btn_app_battery" android:layout_width="130dp" android:layout_height="40dp" android:text="Baterai" android:textSize="11sp" android:layout_marginBottom="8dp" android:backgroundTint="#795548"/>
 
-    <Button android:id="@+id/btn_sidebar_close" android:layout_width="130dp" android:layout_height="40dp" android:text="Tutup Sidebar" android:textSize="11sp" android:backgroundTint="#607D8B"/>
+    <Button android:id="@+id/btn_sidebar_close" android:layout_width="130dp" android:layout_height="40dp" android:text="Tutup" android:textSize="11sp" android:backgroundTint="#607D8B"/>
 </LinearLayout>
