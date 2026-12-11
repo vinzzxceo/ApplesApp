@@ -244,11 +244,11 @@ public class FloatingWindowService extends Service {
             if (!isStopwatchRunning) {
                 startTime = SystemClock.elapsedRealtime();
                 stopwatchHandler.postDelayed(stopwatchRunnable, 0);
-                btnStart.setText("Jeda"); btnStart.setBackgroundTint(Color.parseColor("#FF9800"));
+                btnStart.setText("Jeda"); btnStart.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#FF9800")));
                 isStopwatchRunning = true;
             } else {
                 stopwatchHandler.removeCallbacks(stopwatchRunnable);
-                btnStart.setText("Lanjut"); btnStart.setBackgroundTint(Color.parseColor("#4CAF50"));
+                btnStart.setText("Lanjut"); btnStart.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#4CAF50")));
                 isStopwatchRunning = false;
             }
         });
