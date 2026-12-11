@@ -16,25 +16,20 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
 
 public class FloatingBubbleService extends Service {
 
     private WindowManager windowManager;
-    private View bubbleView;
-    private View menuView;
-    private WindowManager.LayoutParams bubbleParams;
-    private WindowManager.LayoutParams menuParams;
-    private boolean isMenuOpen = false;
+    private View bubbleView, menuView, noteView;
+    private WindowManager.LayoutParams bubbleParams, menuParams, noteParams;
+    private boolean isMenuOpen = false, isNoteOpen = false;
 
     @Override
     public void onCreate() {
         super.onCreate();
-
-        if (!Settings.canDrawOverlays(this)) {
-            stopSelf();
-            return;
-        }
-
+        if (!Settings.canDrawOverlays(this)) { stopSelf(); return; }
         startForegroundNotification();
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
         setupBubble();
@@ -55,7 +50,6 @@ public class FloatingBubbleService extends Service {
 
         windowManager.addView(bubbleView, bubbleParams);
 
-        // FITUR: Geser & Klik Bubble
         bubbleView.setOnTouchListener(new View.OnTouchListener() {
             private int initialX, initialY;
             private float initialTouchX, initialTouchY;
@@ -81,9 +75,10 @@ public class FloatingBubbleService extends Service {
                         windowManager.updateViewLayout(bubbleView, bubbleParams);
                         return true;
                     case MotionEvent.ACTION_UP:
-                        // Jika tidak digeser jauh, anggap sebagai KLIK
                         if (!isDragging) {
                             toggleMenu();
+                        } else {
+                            snapToEdge(); // Fitur Snap to Edge
                         }
                         return true;
                 }
@@ -92,41 +87,70 @@ public class FloatingBubbleService extends Service {
         });
     }
 
-    private void toggleMenu() {
-        if (isMenuOpen) {
-            closeMenu();
+    private void snapToEdge() {
+        int screenWidth = getResources().getDisplayMetrics().widthPixels;
+        int bubbleWidth = bubbleView.getWidth();
+        if (bubbleParams.x + bubbleWidth / 2 < screenWidth / 2) {
+            bubbleParams.x = 0; // Tempel Kiri
         } else {
-            openMenu();
+            bubbleParams.x = screenWidth - bubbleWidth; // Tempel Kanan
         }
+        windowManager.updateViewLayout(bubbleView, bubbleParams);
+    }
+
+    private void toggleMenu() {
+        if (isMenuOpen) { closeMenu(); } else { openMenu(); }
     }
 
     private void openMenu() {
         menuView = LayoutInflater.from(this).inflate(R.layout.floating_menu, null);
-        int layoutFlag = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ?
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE;
-
         menuParams = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
-                layoutFlag, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
 
         menuParams.gravity = Gravity.TOP | Gravity.START;
-        // Munculkan menu di samping bubble
-        menuParams.x = bubbleParams.x + 120; 
+        menuParams.x = Math.min(bubbleParams.x + 150, getResources().getDisplayMetrics().widthPixels - 300);
         menuParams.y = bubbleParams.y;
 
         windowManager.addView(menuView, menuParams);
         isMenuOpen = true;
 
-        Button btnClose = menuView.findViewById(R.id.btn_close);
-        btnClose.setOnClickListener(v -> stopSelf());
+        menuView.findViewById(R.id.btn_close).setOnClickListener(v -> stopSelf());
+        menuView.findViewById(R.id.btn_note).setOnClickListener(v -> openNote());
     }
 
     private void closeMenu() {
-        if (menuView != null) {
-            windowManager.removeView(menuView);
-            menuView = null;
-            isMenuOpen = false;
-        }
+        if (menuView != null) { windowManager.removeView(menuView); menuView = null; isMenuOpen = false; }
+    }
+
+    private void openNote() {
+        closeMenu();
+        noteView = LayoutInflater.from(this).inflate(R.layout.floating_note, null);
+        // Gunakan FLAG_ALT_FOCUSABLE_IM agar keyboard bisa muncul
+        noteParams = new WindowManager.LayoutParams(
+                WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM, PixelFormat.TRANSLUCENT);
+
+        noteParams.gravity = Gravity.CENTER;
+        windowManager.addView(noteView, noteParams);
+        isNoteOpen = true;
+
+        EditText etNote = noteView.findViewById(R.id.et_note);
+        Button btnSave = noteView.findViewById(R.id.btn_save_note);
+
+        btnSave.setOnClickListener(v -> {
+            String note = etNote.getText().toString();
+            if(!note.isEmpty()) {
+                Toast.makeText(this, "Catatan disimpan: " + note, Toast.LENGTH_SHORT).show();
+            }
+            closeNote();
+        });
+    }
+
+    private void closeNote() {
+        if (noteView != null) { windowManager.removeView(noteView); noteView = null; isNoteOpen = false; }
     }
 
     private void startForegroundNotification() {
@@ -138,8 +162,8 @@ public class FloatingBubbleService extends Service {
         }
 
         Notification notification = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ?
-                new Notification.Builder(this, channelId).setContentTitle("Apples App").setSmallIcon(R.drawable.ic_apple).build() :
-                new Notification.Builder(this).setContentTitle("Apples App").setSmallIcon(R.drawable.ic_apple).build();
+                new Notification.Builder(this, channelId).setContentTitle("Apples App Pro").setSmallIcon(R.drawable.ic_apple).build() :
+                new Notification.Builder(this).setContentTitle("Apples App Pro").setSmallIcon(R.drawable.ic_apple).build();
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
@@ -153,6 +177,7 @@ public class FloatingBubbleService extends Service {
         super.onDestroy();
         if (bubbleView != null) windowManager.removeView(bubbleView);
         closeMenu();
+        closeNote();
     }
 
     @Override

@@ -6,12 +6,13 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Izin untuk auto-start -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <!-- Perhatikan baris icon di bawah ini -->
     <application
         android:allowBackup="true"
-        android:icon="@drawable/ic_apple"
-        android:label="Apples App"
+        android:icon="@mipmap/ic_launcher"
+        android:label="Apples App Pro"
         android:theme="@style/Theme.AppCompat.Light.NoActionBar"
         android:supportsRtl="true">
 
@@ -24,6 +25,7 @@
             </intent-filter>
         </activity>
 
+        <!-- Service Bubble -->
         <service
             android:name=".FloatingBubbleService"
             android:exported="false"
@@ -32,6 +34,16 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Floating bubble overlay" />
         </service>
+
+        <!-- Boot Receiver untuk Auto-Start -->
+        <receiver
+            android:name=".BootReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
     </application>
 </manifest>
