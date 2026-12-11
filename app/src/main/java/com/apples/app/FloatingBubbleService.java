@@ -5,9 +5,11 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Intent;
+import android.content.pm.ServiceInfo;
 import android.graphics.PixelFormat;
 import android.os.Build;
 import android.os.IBinder;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -24,51 +26,37 @@ public class FloatingBubbleService extends Service {
     public void onCreate() {
         super.onCreate();
 
-        // Channel notifikasi untuk foreground service
+        // Cek keamanan: Jika izin overlay tiba-tiba dicabut, hentikan service
+        if (!Settings.canDrawOverlays(this)) {
+            stopSelf();
+            return;
+        }
+
         String channelId = "apples_bubble_channel";
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
-                    channelId,
-                    "Floating Bubble",
-                    NotificationManager.IMPORTANCE_LOW
-            );
-            NotificationManager manager = getSystemService(NotificationManager.class);
-            manager.createNotificationChannel(channel);
+                    channelId, "Floating Bubble", NotificationManager.IMPORTANCE_LOW);
+            getSystemService(NotificationManager.class).createNotificationChannel(channel);
         }
 
-        Notification notification;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            notification = new Notification.Builder(this, channelId)
-                    .setContentTitle("Apples App")
-                    .setContentText("Floating bubble aktif")
-                    .setSmallIcon(android.R.drawable.ic_dialog_info)
-                    .build();
-        } else {
-            notification = new Notification.Builder(this)
-                    .setContentTitle("Apples App")
-                    .setContentText("Floating bubble aktif")
-                    .setSmallIcon(android.R.drawable.ic_dialog_info)
-                    .build();
-        }
+        Notification notification = new Notification.Builder(this, channelId)
+                .setContentTitle("Apples App")
+                .setContentText("Floating bubble sedang aktif")
+                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .build();
 
-        // Android 14+ wajib menyertakan tipe foreground service
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            startForeground(1, notification,
-                    android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED);
+            startForeground(1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         } else {
             startForeground(1, notification);
         }
 
-        // Siapkan WindowManager dan view bubble
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
         bubbleView = LayoutInflater.from(this).inflate(R.layout.floating_bubble, null);
 
-        int layoutFlag;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            layoutFlag = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
-        } else {
-            layoutFlag = WindowManager.LayoutParams.TYPE_PHONE;
-        }
+        int layoutFlag = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ?
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY :
+                WindowManager.LayoutParams.TYPE_PHONE;
 
         params = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,
@@ -78,12 +66,12 @@ public class FloatingBubbleService extends Service {
                 PixelFormat.TRANSLUCENT
         );
         params.gravity = Gravity.TOP | Gravity.START;
-        params.x = 0;
+        params.x = 100;
         params.y = 200;
 
         windowManager.addView(bubbleView, params);
 
-        // Drag untuk memindahkan bubble
+        // Fitur geser (drag) bubble
         bubbleView.setOnTouchListener(new View.OnTouchListener() {
             private int initialX, initialY;
             private float initialTouchX, initialTouchY;
@@ -97,7 +85,6 @@ public class FloatingBubbleService extends Service {
                         initialTouchX = event.getRawX();
                         initialTouchY = event.getRawY();
                         return true;
-
                     case MotionEvent.ACTION_MOVE:
                         params.x = initialX + (int) (event.getRawX() - initialTouchX);
                         params.y = initialY + (int) (event.getRawY() - initialTouchY);
@@ -118,7 +105,5 @@ public class FloatingBubbleService extends Service {
     }
 
     @Override
-    public IBinder onBind(Intent intent) {
-        return null;
-    }
+    public IBinder onBind(Intent intent) { return null; }
 }
