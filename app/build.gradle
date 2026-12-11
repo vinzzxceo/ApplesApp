@@ -16,7 +16,6 @@ android {
 
     signingConfigs {
         release {
-            // Akan diisi lewat properti Gradle saat build di CI
             if (project.hasProperty('RELEASE_STORE_FILE')) {
                 storeFile file(RELEASE_STORE_FILE)
                 storePassword RELEASE_STORE_PASSWORD
@@ -42,4 +41,11 @@ android {
 
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.6.1'
+    // Tambahkan repositori mirror di sini juga untuk dependensi
+    repositories {
+        google()
+        maven {
+            url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+        }
+    }
 }
