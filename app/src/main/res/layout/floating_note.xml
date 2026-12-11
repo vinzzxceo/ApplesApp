@@ -31,7 +31,7 @@
         android:id="@+id/btn_save_note"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Simpan & Tutup"
+        android:text="Simpan &amp; Tutup"
         android:backgroundTint="#4CAF50"
         android:textColor="#FFFFFF"/>
 </LinearLayout>
