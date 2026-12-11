@@ -252,10 +252,10 @@ public class FloatingWindowService extends Service implements SensorEventListene
             if (event.sensor.getType() == Sensor.TYPE_MAGNETIC_FIELD) geomagnetic = event.values.clone();
 
             if (gravity != null && geomagnetic != null) {
-                float[] R = new float[9]; float[] I = new float[9];
-                if (SensorManager.getRotationMatrix(R, I, gravity, geomagnetic)) {
+                float[] rotationMatrix = new float[9]; float[] inclinationMatrix = new float[9];
+                if (SensorManager.getRotationMatrix(rotationMatrix, inclinationMatrix, gravity, geomagnetic)) {
                     float[] orientation = new float[3];
-                    SensorManager.getOrientation(R, orientation);
+                    SensorManager.getOrientation(rotationMatrix, orientation);
                     float azimuthInDegrees = (float) Math.toDegrees(orientation[0]);
                     if (azimuthInDegrees < 0) azimuthInDegrees += 360;
 
